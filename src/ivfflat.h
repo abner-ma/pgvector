@@ -6,8 +6,10 @@
 #include "access/genam.h"
 #include "access/generic_xlog.h"
 #include "access/parallel.h"
+#if PG_VERSION_NUM >= 150000
 #include "common/pg_prng.h"
-#include "lib/pairingheap.h"
+#endif
+#include "pg_prng_compat.h"
 #include "nodes/execnodes.h"
 #include "port.h"				/* for random() */
 #include "storage/condition_variable.h"

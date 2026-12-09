@@ -19,7 +19,7 @@ Have a lot of vectors? Use [quantization](#scaling) to scale
 
 ### Linux and Mac
 
-Compile and install the extension (supports Postgres 15+)
+Compile and install the extension (supports Postgres 14+)
 
 ```sh
 cd /tmp

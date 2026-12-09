@@ -18,6 +18,11 @@
 #include "varatt.h"
 #endif
 
+#if PG_VERSION_NUM < 150000
+/* Backing storage for the PG15+ pg_global_prng_state backport */
+pg_prng_state pg_global_prng_state = {{0x330e, 0x1234, 0x5678}};
+#endif
+
 /*
  * Allocate a vector array
  */

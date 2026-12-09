@@ -613,7 +613,9 @@ HnswUpdateNeighborsOnDisk(Relation index, HnswSupport * support, HnswElement e, 
 	/* Use separate memory context to improve performance for larger vectors */
 	MemoryContext updateCtx = GenerationContextCreate(CurrentMemoryContext,
 													  "Hnsw insert update context",
+#if PG_VERSION_NUM >= 150000
 													  128 * 1024, 128 * 1024,
+#endif
 													  128 * 1024);
 
 	for (int lc = e->level; lc >= 0; lc--)

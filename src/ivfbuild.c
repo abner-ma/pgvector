@@ -79,7 +79,13 @@ AddSample(Datum *values, IvfflatBuildState * buildstate)
 
 		if (buildstate->rowstoskip <= 0)
 		{
-			int			k = (int) (targsamples * sampler_random_fract(&buildstate->rstate.randstate));
+			int			k = (int) (targsamples * sampler_random_fract(
+#if PG_VERSION_NUM >= 150000
+																	 &buildstate->rstate.randstate
+#else
+																	 buildstate->rstate.randstate
+#endif
+																	 ));
 
 			Assert(k >= 0 && k < targsamples);
 			VectorArraySet(samples, k, DatumGetPointer(value));
@@ -615,7 +621,13 @@ InitBuildSortState(TupleDesc tupdesc, int memory, SortCoordinate coordinate)
 	Oid			sortCollations[] = {InvalidOid};
 	bool		nullsFirstFlags[] = {false};
 
-	return tuplesort_begin_heap(tupdesc, 1, attNums, sortOperators, sortCollations, nullsFirstFlags, memory, coordinate, TUPLESORT_NONE);
+	return tuplesort_begin_heap(tupdesc, 1, attNums, sortOperators, sortCollations, nullsFirstFlags, memory, coordinate,
+#if PG_VERSION_NUM >= 150000
+								TUPLESORT_NONE
+#else
+								false
+#endif
+		);
 }
 
 /*

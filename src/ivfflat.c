@@ -31,6 +31,10 @@
 #include "catalog/pg_opfamily.h"
 #endif
 
+#if PG_VERSION_NUM < 150000
+#define MarkGUCPrefixReserved(prefix) EmitWarningsOnPlaceholders(prefix)
+#endif
+
 int			ivfflat_probes = IVFFLAT_DEFAULT_PROBES;
 int			ivfflat_iterative_scan = IVFFLAT_ITERATIVE_SCAN_OFF;
 int			ivfflat_max_probes = IVFFLAT_MAX_LISTS;
