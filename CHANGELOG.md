@@ -1,3 +1,7 @@
+## 1.0.1 (2026-12-10)
+
+- Added `intvec` type
+
 ## 1.0.0 (2026-12-08)
 
 See [these notes](https://github.com/pgvector/pgvector#10) when upgrading.

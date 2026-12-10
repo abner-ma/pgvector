@@ -10,6 +10,8 @@
 #include "halfutils.h"
 #include "halfvec.h"
 #include "hnsw.h"
+#include "intutils.h"
+#include "intvec.h"
 #include "ivfflat.h"
 #include "lib/stringinfo.h"
 #include "libpq/pqformat.h"
@@ -56,6 +58,7 @@ _PG_init(void)
 	BitvecInit();
 	HalfvecInit();
 	HnswInit();
+	IntvecInit();
 	IvfflatInit();
 }
 

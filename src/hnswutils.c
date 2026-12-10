@@ -1651,10 +1651,13 @@ HnswCheckDim(int expected, const HnswTypeInfo * typeInfo, Oid collation, Datum v
 PGDLLEXPORT Datum vector_dims(PG_FUNCTION_ARGS);
 PGDLLEXPORT Datum halfvec_vector_dims(PG_FUNCTION_ARGS);
 PGDLLEXPORT Datum sparsevec_vector_dims(PG_FUNCTION_ARGS);
+PGDLLEXPORT Datum intvec_vector_dims(PG_FUNCTION_ARGS);
+PGDLLEXPORT Datum intvec_l2_normalize_block(PG_FUNCTION_ARGS);
 
 PGDLLEXPORT Datum l2_normalize(PG_FUNCTION_ARGS);
 PGDLLEXPORT Datum halfvec_l2_normalize(PG_FUNCTION_ARGS);
 PGDLLEXPORT Datum sparsevec_l2_normalize(PG_FUNCTION_ARGS);
+PGDLLEXPORT Datum intvec_l2_normalize(PG_FUNCTION_ARGS);
 
 static void
 SparsevecCheckValue(Pointer v)
@@ -1701,6 +1704,22 @@ hnsw_halfvec_support(PG_FUNCTION_ARGS)
 		.maxDimensions = HNSW_MAX_DIM * 2,
 		.dimensions = halfvec_vector_dims,
 		.normalize = halfvec_l2_normalize,
+		.checkValue = NULL,
+		.useFsm = false
+	};
+
+	PG_RETURN_POINTER(&typeInfo);
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(hnsw_intvec_support);
+Datum
+hnsw_intvec_support(PG_FUNCTION_ARGS)
+{
+	static const HnswTypeInfo typeInfo = {
+		.typeName = "intvec",
+		.maxDimensions = HNSW_MAX_DIM * 4,	/* int8 1 byte/element → 8000 */
+		.dimensions = intvec_vector_dims,
+		.normalize = intvec_l2_normalize_block,
 		.checkValue = NULL,
 		.useFsm = false
 	};

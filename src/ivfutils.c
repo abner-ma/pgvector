@@ -5,6 +5,7 @@
 #include "fmgr.h"
 #include "halfutils.h"
 #include "halfvec.h"
+#include "intvec.h"
 #include "ivfflat.h"
 #include "miscadmin.h"
 #include "storage/bufmgr.h"
@@ -319,9 +320,11 @@ IvfflatCheckDim(int expected, const IvfflatTypeInfo * typeInfo, Oid collation, D
 
 PGDLLEXPORT Datum vector_dims(PG_FUNCTION_ARGS);
 PGDLLEXPORT Datum halfvec_vector_dims(PG_FUNCTION_ARGS);
+PGDLLEXPORT Datum intvec_vector_dims(PG_FUNCTION_ARGS);
 
 PGDLLEXPORT Datum l2_normalize(PG_FUNCTION_ARGS);
 PGDLLEXPORT Datum halfvec_l2_normalize(PG_FUNCTION_ARGS);
+PGDLLEXPORT Datum intvec_l2_normalize_block(PG_FUNCTION_ARGS);
 
 static Size
 VectorItemSize(int dimensions)
@@ -333,6 +336,12 @@ static Size
 HalfvecItemSize(int dimensions)
 {
 	return HALFVEC_SIZE(dimensions);
+}
+
+static Size
+IntvecItemSize(int dimensions)
+{
+	return INTVEC_SIZE(dimensions);
 }
 
 static Size
@@ -375,6 +384,23 @@ HalfvecUpdateCenter(Pointer v, int dimensions, float *x)
 }
 
 static void
+IntvecUpdateCenter(Pointer v, int dimensions, float *x)
+{
+	IntVector  *vec = (IntVector *) v;
+	double	   *values;
+
+	SET_VARSIZE(vec, INTVEC_SIZE(dimensions));
+
+	values = palloc(mul_size(sizeof(double), dimensions));
+
+	for (int i = 0; i < dimensions; i++)
+		values[i] = x[i];
+
+	IntvecBlockEncode(vec, dimensions, values);
+	pfree(values);
+}
+
+static void
 BitUpdateCenter(Pointer v, int dimensions, float *x)
 {
 	VarBit	   *vec = (VarBit *) v;
@@ -414,6 +440,22 @@ HalfvecSumCenter(Pointer v, int dimensions, float *x)
 	/* Auto-vectorized on aarch64 */
 	for (int i = 0; i < dimensions; i++)
 		x[i] += HalfToFloat4(vec->x[i]);
+}
+
+static void
+IntvecSumCenter(Pointer v, int dimensions, float *x)
+{
+	IntVector  *vec = (IntVector *) v;
+	double		invScale;
+
+	/* Safety check */
+	IvfflatCheckExpectedDim(dimensions, vec->dim);
+
+	/* Multiply by the reciprocal to avoid a division per element */
+	invScale = 1.0 / IntvecGetScale(vec);
+
+	for (int i = 0; i < dimensions; i++)
+		x[i] += (float) ((double) vec->x[i] * invScale);
 }
 
 static void
@@ -466,6 +508,23 @@ ivfflat_halfvec_support(PG_FUNCTION_ARGS)
 		.itemSize = HalfvecItemSize,
 		.updateCenter = HalfvecUpdateCenter,
 		.sumCenter = HalfvecSumCenter
+	};
+
+	PG_RETURN_POINTER(&typeInfo);
+}
+
+FUNCTION_PREFIX PG_FUNCTION_INFO_V1(ivfflat_intvec_support);
+Datum
+ivfflat_intvec_support(PG_FUNCTION_ARGS)
+{
+	static const IvfflatTypeInfo typeInfo = {
+		.typeName = "intvec",
+		.maxDimensions = IVFFLAT_MAX_DIM * 4,	/* int8 1 byte/element → 8000 */
+		.dimensions = intvec_vector_dims,
+		.normalize = intvec_l2_normalize_block,
+		.itemSize = IntvecItemSize,
+		.updateCenter = IntvecUpdateCenter,
+		.sumCenter = IntvecSumCenter
 	};
 
 	PG_RETURN_POINTER(&typeInfo);
