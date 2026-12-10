@@ -159,15 +159,6 @@ CheckElement(int8 value)
 }
 
 /*
- * Check if an int8 element is zero
- */
-static inline bool
-IntvecIsZero(int8 value)
-{
-	return value == 0;
-}
-
-/*
  * Check state array
  */
 static float8 *
